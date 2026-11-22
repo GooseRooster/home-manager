@@ -89,9 +89,9 @@ builtins.map (ext: ext // { package = fetchExtension ext; }) [
     id = "user-accent-colors@fabito02";
     name = "ChromaLeon";
     schema = "org/gnome/shell/extensions/chromaleon";
-    version = "89";
-    versionTag = 76023;
-    sha256 = "sha256-bfWA3SecOZ8VJJ3baTEpf3FezosD3ZjqiTUFlMMxL40=";
+    version = "91";
+    versionTag = 78667;
+    sha256 = "sha256-YjSx5eBmPbhV+OhNSUvKmHwOiXew3cFcwaLT+u24HyE=";
     # ChromaLeon conflicts directly with the User Themes extension, so the
     # two are never enabled at the same time (see files/scripts/theming).
     mode = "chromaleon";
