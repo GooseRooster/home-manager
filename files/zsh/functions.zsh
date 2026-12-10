@@ -28,6 +28,12 @@ pfetch() {
     command pfetch "$@"
 }
 
+
+clearfetch() {
+  clear
+  pfetch
+}
+
 # Home, clear, greeting
 home() {
   cd ~ && clear
