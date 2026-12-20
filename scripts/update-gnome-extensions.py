@@ -335,18 +335,33 @@ def main() -> int:
 
         try:
             new_data = download_build(ext.uuid, best_tag)
-            old_data = download_build(ext.uuid, ext.version_tag)
         except (urllib.error.URLError, OSError) as error:
-            notes.append(f"{ext}: download failed ({error})")
+            notes.append(f"{ext}: download of v{best_version} failed ({error})")
             continue
 
+        # Older builds are not guaranteed to stay downloadable: EGO prunes
+        # them (or marks them inactive). If the pinned build is gone, we can
+        # still validate the new build against the managed settings, but we
+        # cannot diff it against what we had pinned or check its old hash.
+        old_data = None
+        try:
+            old_data = download_build(ext.uuid, ext.version_tag)
+        except (urllib.error.URLError, OSError) as error:
+            notes.append(f"{ext.name}: pinned build v{ext.version} "
+                         f"(versionTag {ext.version_tag}) is no longer downloadable "
+                         f"({error}) — skipping old-vs-new comparison")
+
         new_meta = read_metadata(new_data)
-        old_meta = read_metadata(old_data)
         new_path, new_keys = read_schema(new_data)
-        _, old_keys = read_schema(old_data)
+        if old_data is not None:
+            old_meta = read_metadata(old_data)
+            _, old_keys = read_schema(old_data)
+        else:
+            old_meta = None
+            old_keys = {}
 
         # The pin must match the bytes it points at.
-        if sha256_sri(old_data) != ext.sha256:
+        if old_data is not None and sha256_sri(old_data) != ext.sha256:
             notes.append(f"{ext.name}: pinned sha256 does not match the published "
                          f"build v{ext.version} (upstream re-uploaded it?)")
 
@@ -355,11 +370,16 @@ def main() -> int:
             blocking.append(f"{ext.name}: v{new_meta.get('version')} does not list "
                             f"GNOME {shell} in its shell-version")
 
-        # Schema drift.
-        removed = sorted(set(old_keys) - set(new_keys))
-        added = sorted(set(new_keys) - set(old_keys))
-        retyped = sorted(k for k in set(old_keys) & set(new_keys)
-                         if old_keys[k] != new_keys[k])
+        # Schema drift (only computable when the old build was available).
+        if old_data is not None:
+            removed = sorted(set(old_keys) - set(new_keys))
+            added = sorted(set(new_keys) - set(old_keys))
+            retyped = sorted(k for k in set(old_keys) & set(new_keys)
+                             if old_keys[k] != new_keys[k])
+        else:
+            removed = []
+            added = []
+            retyped = []
 
         for key in removed:
             if key in managed.get(ext.schema, {}):
@@ -383,7 +403,7 @@ def main() -> int:
                 blocking.append(f"{ext.name}: the setting '{key}' is now '{actual}' "
                                 f"but we write '{expected}'")
 
-        if old_meta.get("session-modes") != new_meta.get("session-modes"):
+        if old_meta is not None and old_meta.get("session-modes") != new_meta.get("session-modes"):
             notes.append(f"{ext.name}: session modes changed "
                          f"({old_meta.get('session-modes')} -> "
                          f"{new_meta.get('session-modes')})")

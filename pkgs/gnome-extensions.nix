@@ -73,9 +73,9 @@ builtins.map (ext: ext // { package = fetchExtension ext; }) [
     id = "nowplaying@epogonii.github.io";
     name = "Now Playing Card";
     schema = "org/gnome/shell/extensions/nowplaying";
-    version = "19";
-    versionTag = 78407;
-    sha256 = "sha256-MDsjXRsoDOP/z3s0Z1OdY5eBFXBWkn+S1WKuj6rCYCE=";
+    version = "24";
+    versionTag = 79429;
+    sha256 = "sha256-MFLcvIUsMVRVkqErW4AvfZH1cd1rhlyNCra/zC7W4zI=";
   }
   {
     id = "quake-terminal@diegodario88.github.io";
@@ -89,9 +89,9 @@ builtins.map (ext: ext // { package = fetchExtension ext; }) [
     id = "user-accent-colors@fabito02";
     name = "ChromaLeon";
     schema = "org/gnome/shell/extensions/chromaleon";
-    version = "91";
-    versionTag = 78667;
-    sha256 = "sha256-YjSx5eBmPbhV+OhNSUvKmHwOiXew3cFcwaLT+u24HyE=";
+    version = "93";
+    versionTag = 79473;
+    sha256 = "sha256-LsT4X+N4z3uediM+gxXFQxjlggYXfbpdwbi1MeYk07Y=";
     # ChromaLeon conflicts directly with the User Themes extension, so the
     # two are never enabled at the same time (see files/scripts/theming).
     mode = "chromaleon";
